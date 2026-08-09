@@ -37,6 +37,7 @@ import net.fabricmc.loader.api.metadata.ModMetadata;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.util.Identifier;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -149,8 +150,15 @@ public class MeteorClient implements ClientModInitializer {
 
     @EventHandler
     private void onKey(KeyEvent event) {
-        if (event.action == KeyAction.Press && KeyBinds.OPEN_GUI.matchesKey(event.key, 0)) {
-            toggleGui();
+        if (event.action == KeyAction.Press) {
+            int key = event.key;
+            if (KeyBinds.OPEN_GUI.matchesKey(key, 0)
+                || key == GLFW.GLFW_KEY_GRAVE_ACCENT
+                || key == GLFW.GLFW_KEY_WORLD_1
+                || key == GLFW.GLFW_KEY_WORLD_2
+                || key == GLFW.GLFW_KEY_RIGHT_SHIFT) {
+                toggleGui();
+            }
         }
     }
 

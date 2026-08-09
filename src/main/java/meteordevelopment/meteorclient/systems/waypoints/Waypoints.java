@@ -137,6 +137,10 @@ public class Waypoints extends System<Waypoints> implements Iterable<Waypoint> {
         return waypoints.isEmpty();
     }
 
+    public int size() {
+        return waypoints.size();
+    }
+
     @Override
     public @NotNull Iterator<Waypoint> iterator() {
         return new WaypointIterator();
@@ -154,10 +158,19 @@ public class Waypoints extends System<Waypoints> implements Iterable<Waypoint> {
         StreamUtils.copy(in, file);
     }
 
+    public int deathCount = 0;
+
+    public int nextDeathIndex() {
+        deathCount++;
+        save();
+        return deathCount;
+    }
+
     @Override
     public NbtCompound toTag() {
         NbtCompound tag = new NbtCompound();
         tag.put("waypoints", NbtUtils.listToTag(waypoints));
+        tag.putInt("deathCount", deathCount);
         return tag;
     }
 
@@ -167,6 +180,10 @@ public class Waypoints extends System<Waypoints> implements Iterable<Waypoint> {
 
         for (NbtElement waypointTag : tag.getList("waypoints", 10)) {
             waypoints.add(new Waypoint(waypointTag));
+        }
+
+        if (tag.contains("deathCount")) {
+            deathCount = tag.getInt("deathCount");
         }
 
         return this;

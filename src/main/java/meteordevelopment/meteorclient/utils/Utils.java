@@ -28,6 +28,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
@@ -495,9 +496,12 @@ public class Utils {
     }
 
     public static boolean canOpenGui() {
-        if (canUpdate()) return mc.currentScreen == null;
+        if (canUpdate()) return mc.currentScreen == null || mc.currentScreen instanceof GameMenuScreen;
 
-        return mc.currentScreen instanceof TitleScreen || mc.currentScreen instanceof MultiplayerScreen || mc.currentScreen instanceof SelectWorldScreen;
+        return mc.currentScreen instanceof TitleScreen
+            || mc.currentScreen instanceof MultiplayerScreen
+            || mc.currentScreen instanceof SelectWorldScreen
+            || mc.currentScreen instanceof GameMenuScreen;
     }
 
     public static boolean canCloseGui() {

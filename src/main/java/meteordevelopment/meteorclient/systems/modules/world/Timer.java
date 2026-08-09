@@ -20,6 +20,7 @@ public class Timer extends Module {
         .defaultValue(1)
         .min(0.1)
         .sliderMin(0.1)
+        .sliderMax(10)
         .build()
     );
 
