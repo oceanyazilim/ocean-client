@@ -49,16 +49,13 @@
     }
   },
   "depends": {
-    "java": ">=${jdk_version}",
-    "minecraft": "${minecraft_version}",
-    "fabricloader": ">=${loader_version}"
+    "java": ">=21",
+    "minecraft": ">=1.21",
+    "fabricloader": ">=0.15.0"
   },
   "breaks": {
     "optifabric": "*",
     "feather": "*",
-    "origins": "*",
-    "sodium": "<0.8.7",
-    "morechathistory": "*",
-    "lithium": "<0.22.1"
+    "origins": "*"
   }
 }

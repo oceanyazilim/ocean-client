@@ -1,3 +1,6 @@
+import java.nio.file.FileSystems
+import java.nio.file.Files
+
 plugins {
     alias(libs.plugins.fabric.loom)
     id("maven-publish")
@@ -43,6 +46,12 @@ val modInclude: Configuration by configurations.creating
 val jij: Configuration by configurations.creating
 
 configurations {
+    matching { it.isCanBeResolved }.configureEach {
+        attributes {
+            attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
+        }
+    }
+
     // include mods
     implementation.configure {
         extendsFrom(modInclude)
@@ -162,6 +171,15 @@ tasks {
         filesMatching("fabric.mod.json") {
             expand(propertyMap)
         }
+        filesMatching("meteor-client.classtweaker") {
+            filter { line ->
+                if (line.startsWith("classTweaker\tv1\tofficial") || line.startsWith("classTweaker\tv1 official")) {
+                    "classTweaker\tv1\tintermediary"
+                } else {
+                    line
+                }
+            }
+        }
     }
 
     // Compile launcher with Java 8 for backwards compatibility
@@ -183,6 +201,16 @@ tasks {
 
         manifest {
             attributes["Main-Class"] = "meteordevelopment.meteorclient.Main"
+        }
+
+        doLast {
+            val file = archiveFile.get().asFile
+            if (file.exists()) {
+                ProcessBuilder("python", "scripts/fix_jar.py", file.absolutePath)
+                    .inheritIO()
+                    .start()
+                    .waitFor()
+            }
         }
     }
 

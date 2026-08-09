@@ -46,12 +46,22 @@ import java.util.List;
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 import static meteordevelopment.meteorclient.utils.player.ChatUtils.formatCoords;
 
+import meteordevelopment.meteorclient.utils.misc.Keybind;
+
 public class WaypointsModule extends Module {
     private static final Color GRAY = new Color(200, 200, 200);
     private static final Color TEXT = new Color(255, 255, 255);
 
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
     private final SettingGroup sgDeathPosition = settings.createGroup("Death Position");
+
+    public final Setting<Keybind> quickAddKeybind = sgGeneral.add(new KeybindSetting.Builder()
+        .name("quick-add-keybind")
+        .description("Keybind to quickly create a waypoint at your current location.")
+        .defaultValue(Keybind.none())
+        .action(this::quickAddWaypoint)
+        .build()
+    );
 
     public final Setting<Integer> textRenderDistance = sgGeneral.add(new IntSetting.Builder()
         .name("text-render-distance")
@@ -74,10 +84,17 @@ public class WaypointsModule extends Module {
     private final Setting<Integer> maxDeathPositions = sgDeathPosition.add(new IntSetting.Builder()
         .name("max-death-positions")
         .description("The amount of death positions to save, 0 to disable")
-        .defaultValue(0)
+        .defaultValue(5)
         .min(0)
         .sliderMax(20)
         .onChanged(this::cleanDeathWPs)
+        .build()
+    );
+
+    public final Setting<String> deathPrefix = sgDeathPosition.add(new StringSetting.Builder()
+        .name("death-prefix")
+        .description("Prefix for death waypoint names.")
+        .defaultValue("Death #")
         .build()
     );
 
@@ -94,8 +111,24 @@ public class WaypointsModule extends Module {
 
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm:ss");
 
+    private void quickAddWaypoint() {
+        if (!Utils.canUpdate() || mc.player == null) return;
+
+        int wpNum = Waypoints.get().size() + 1;
+        Waypoint waypoint = new Waypoint.Builder()
+            .name("Waypoint #" + wpNum)
+            .pos(mc.player.blockPosition().above(2))
+            .dimension(PlayerUtils.getDimension())
+            .build();
+
+        Waypoints.get().add(waypoint);
+        info("Created waypoint: %s", waypoint.name.get());
+    }
+
     @EventHandler
     private void onRender2D(Render2DEvent event) {
+        if (Waypoints.get().isEmpty()) return;
+
         TextRenderer text = TextRenderer.get();
         Vector3d center = new Vector3d(mc.getWindow().getWidth() / 2.0, mc.getWindow().getHeight() / 2.0, 0);
         int textRenderDist = textRenderDistance.get();
@@ -165,7 +198,9 @@ public class WaypointsModule extends Module {
             NametagUtils.end();
         }
 
-        Waypoints.get().removeAll(toRemove);
+        if (!toRemove.isEmpty()) {
+            Waypoints.get().removeAll(toRemove);
+        }
     }
 
     @EventHandler
@@ -184,10 +219,13 @@ public class WaypointsModule extends Module {
             info(text);
         }
 
-        // Create waypoint
+        // Create death waypoint with sequence index
         if (maxDeathPositions.get() > 0) {
+            int deathNum = Waypoints.get().nextDeathIndex();
+            String name = deathPrefix.get() + deathNum + " (" + time + ")";
+
             Waypoint waypoint = new Waypoint.Builder()
-                .name("Death " + time)
+                .name(name)
                 .icon("skull")
                 .pos(BlockPos.containing(deathPos).above(2))
                 .dimension(PlayerUtils.getDimension())
@@ -207,15 +245,18 @@ public class WaypointsModule extends Module {
         int oldWpC = 0;
 
         List<Waypoint> toRemove = new ArrayList<>();
+        String prefix = deathPrefix.get();
         for (Waypoint wp : Waypoints.get()) {
-            if (wp.name.get().startsWith("Death ") && wp.icon.get().equals("skull")) {
+            if (wp.icon.get().equals("skull") || wp.name.get().startsWith("Death ") || wp.name.get().startsWith(prefix)) {
                 oldWpC++;
 
                 if (oldWpC > max) toRemove.add(wp);
             }
         }
 
-        Waypoints.get().removeAll(toRemove);
+        if (!toRemove.isEmpty()) {
+            Waypoints.get().removeAll(toRemove);
+        }
     }
 
     @Override

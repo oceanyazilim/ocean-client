@@ -160,6 +160,7 @@
     "OptionsMixin",
     "PacketBundlingMixin",
     "ParticleEngineMixin",
+    "PauseScreenMixin",
     "PlayerAccessor",
     "PlayerInfoMixin",
     "PlayerMixin",

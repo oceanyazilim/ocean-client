@@ -27,6 +27,7 @@ import meteordevelopment.meteorclient.utils.world.BlockEntityIterator;
 import meteordevelopment.meteorclient.utils.world.ChunkIterator;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.ResourceLoadStateTracker;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
@@ -543,10 +544,11 @@ public class Utils {
     }
 
     public static boolean canOpenGui() {
-        if (canUpdate()) return mc.screen == null;
+        if (canUpdate()) return mc.screen == null || mc.screen instanceof PauseScreen;
         return mc.screen instanceof TitleScreen
             || mc.screen instanceof JoinMultiplayerScreen
-            || mc.screen instanceof SelectWorldScreen;
+            || mc.screen instanceof SelectWorldScreen
+            || mc.screen instanceof PauseScreen;
     }
 
     public static boolean canCloseGui() {
