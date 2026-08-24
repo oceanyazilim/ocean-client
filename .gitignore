@@ -15,3 +15,9 @@ logs
 .idea/*
 !.idea/copyright/*
 !.idea/scopes/*
+
+# Ocean Client Electron launcher lives in its own repo (oceanyazilim/ocean-launcher)
+/launcher/
+
+# Local build artifacts
+/meteor-client-*.jar
